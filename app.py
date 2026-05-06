@@ -90,7 +90,7 @@ time_selector.click()
 
 time = WebDriverWait(driver, 10).until(
     EC.element_to_be_clickable(
-        (By.XPATH, "//label[normalize-space()='1:00 pm']")
+        (By.XPATH, "//label[normalize-space()='1:30 pm']")
     )
 )
 driver.execute_script("arguments[0].click();", time)
@@ -106,7 +106,7 @@ duration_selector.click()
 
 duration = WebDriverWait(driver, 10).until(
     EC.element_to_be_clickable(
-        (By.XPATH, "//label[normalize-space()='0:45']")
+        (By.XPATH, "//label[normalize-space()='1:00']")
     )
 )
 driver.execute_script("arguments[0].click();", duration)
@@ -127,9 +127,18 @@ book_slot = WebDriverWait(driver, 10).until(
 )
 book_slot.click()
 
+# Confirm booking
+confirm = WebDriverWait(driver, 10).until(
+    EC.element_to_be_clickable(
+        (By.XPATH, "//button[normalize-space()='Confirm']")
+    )
+)
+driver.execute_script("arguments[0].click();", confirm)
+
 # TODO:
 # Work on preferred seating and confirm click button. If preferred seating is unavailable, keep going down until it is. Go down from 1 to the end
 # Sometimes will auto log out, can I set it so that it is able to auto log in for me?
 # Refactor the code and put them into functions (lots of repetitiveness)
 # Send back a message that the booking was successful (though might not need it, sends an email after all)
 # Make it so that if I were to tell AI what I want, it would dynamically adjust the values (Harder but I think it's possible)
+# Add buffer time to the program so that slower devices like the pi would be able to book exactly on the dot
