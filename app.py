@@ -10,13 +10,14 @@ from datetime import date, timedelta
 options = webdriver.FirefoxOptions()
 
 # True if using Windows, False if using Mac
-use_windows = False
+use_windows = True
 
 # Windows
 if use_windows:
     options.binary_location = r"C:\Program Files\Mozilla Firefox\firefox.exe"
-    options.profile = r"C:\Users\Admin\AppData\Roaming\Mozilla\Firefox\Profiles\MjKDbJUf.Profile 1"
-    service = Service(executable_path="geckodriver.exe")
+    # Use a seperate profile for faster loading times
+    options.profile = r"C:\Users\likeru\AppData\Roaming\Mozilla\Firefox\Profiles\0c0B3rqx.Profile 2"
+    service = Service(executable_path=r"C:\Users\likeru\Desktop\library-booking-bot\geckodriver.exe")
 
 # Mac
 else:
@@ -30,115 +31,170 @@ driver = webdriver.Firefox(service=service, options=options)
 driver.get("https://www.nlb.gov.sg/seatbooking/")
 
 
-# Selects the library that you want
-library_selector = WebDriverWait(driver, 10).until(
-    EC.element_to_be_clickable(
-        (By.CSS_SELECTOR, "input[aria-label='Select library']")
+def main():
+    select_library("Choa Chu Kang Library")
+    select_area("Adult Zone, Level 4")
+    # NOTE: "today" or "tomorrow"
+    select_date("tomorrow")
+    # NOTE: "10:00 am" to "8:00 pm", 15 minute increments
+    select_time("1:30 pm")
+    # NOTE: "0:30" to "4:00", 15 minute increments
+    select_duration("4:00")
+    click_check_available_slots()
+    click_book_button()
+    select_seat("S1")
+    confirm_booking()
+
+
+# Selects the library to visit
+def select_library(library):
+    library_selector = WebDriverWait(driver, 10).until(
+        EC.element_to_be_clickable(
+            (By.CSS_SELECTOR, "input[aria-label='Select library']")
+        )
     )
-)
-library_selector.click()
+    library_selector.click()
 
-library = WebDriverWait(driver, 10).until(
-    EC.element_to_be_clickable(
-        (By.XPATH, "//label[normalize-space()='Choa Chu Kang Library']")
+    select_library = WebDriverWait(driver, 10).until(
+        EC.element_to_be_clickable(
+            (By.XPATH, f"//label[normalize-space()='{library}']")
+        )
     )
-)
-driver.execute_script("arguments[0].click();", library)
+    driver.execute_script("arguments[0].click();", select_library)
 
 
-# Selects the area of the library where you want to seat
-area_selector = WebDriverWait(driver, 10).until(
-    EC.element_to_be_clickable(
-        (By.CSS_SELECTOR, "input[aria-label='Select area']")
+# Selects the area of the library to sit
+def select_area(area):
+    area_selector = WebDriverWait(driver, 10).until(
+        EC.element_to_be_clickable(
+            (By.CSS_SELECTOR, "input[aria-label='Select area']")
+        )
     )
-)
-area_selector.click()
+    area_selector.click()
 
-area = WebDriverWait(driver, 10).until(
-    EC.element_to_be_clickable(
-        (By.XPATH, "//label[normalize-space()='Adult Zone, Level 4']")
+    select_area = WebDriverWait(driver, 10).until(
+        EC.element_to_be_clickable(
+            (By.XPATH, f"//label[normalize-space()='{area}']")
+        )
     )
-)
-driver.execute_script("arguments[0].click();", area)
+    driver.execute_script("arguments[0].click();", select_area)
 
 
-# Selects the date
-date_selector = WebDriverWait(driver, 10).until(
-    EC.element_to_be_clickable(
-        (By.CSS_SELECTOR, "input[aria-label='Select date']")
+# Selects the date of visit (Either today or tommorrow)
+def select_date(today_or_tomorrow):
+    date_selector = WebDriverWait(driver, 10).until(
+        EC.element_to_be_clickable(
+            (By.CSS_SELECTOR, "input[aria-label='Select date']")
+        )
     )
-)
-date_selector.click()
+    date_selector.click()
 
-tomorrow = date.today() + timedelta(days=1)
-tomorrow_day = str(tomorrow.day)
+    if today_or_tomorrow.lower() == "today":
+        day_today = str(date.today().day)
 
-date = WebDriverWait(driver, 10).until(
-    EC.element_to_be_clickable(
-        (By.XPATH, f"//button[.//div[text()='{tomorrow_day}']]")
+        select_date = WebDriverWait(driver, 10).until(
+            EC.element_to_be_clickable(
+                (By.XPATH, f"//button[.//div[text()='{day_today}']]")
+            )
+        )
+        driver.execute_script("arguments[0].click();", select_date)
+
+    elif today_or_tomorrow.lower() == "tomorrow":
+        
+        tomorrow = date.today() + timedelta(days=1)
+        day_tomorrow = str(tomorrow.day)
+
+        date = WebDriverWait(driver, 10).until(
+            EC.element_to_be_clickable(
+                (By.XPATH, f"//button[.//div[text()='{day_tomorrow}']]")
+            )
+        )
+        driver.execute_script("arguments[0].click();", date)
+
+# Selects the time of visit
+def select_time(time):
+    time_selector = WebDriverWait(driver, 10).until(
+        EC.element_to_be_clickable(
+            (By.CSS_SELECTOR, "input[aria-label='Select time']")
+        )
     )
-)
-driver.execute_script("arguments[0].click();", date)
+    time_selector.click()
 
-# Selects the time
-time_selector = WebDriverWait(driver, 10).until(
-    EC.element_to_be_clickable(
-        (By.CSS_SELECTOR, "input[aria-label='Select time']")
+    select_time = WebDriverWait(driver, 10).until(
+        EC.element_to_be_clickable(
+            (By.XPATH, f"//label[normalize-space()='{time}']")
+        )
     )
-)
-time_selector.click()
+    driver.execute_script("arguments[0].click();", select_time)
 
-time = WebDriverWait(driver, 10).until(
-    EC.element_to_be_clickable(
-        (By.XPATH, "//label[normalize-space()='1:30 pm']")
+
+# Selects the duration of the visit
+def select_duration(duration):
+    duration_selector = WebDriverWait(driver, 10).until(
+        EC.element_to_be_clickable(
+            (By.CSS_SELECTOR, "input[aria-label='Select duration']")
+        )
     )
-)
-driver.execute_script("arguments[0].click();", time)
+    duration_selector.click()
 
-
-# Selects the duration
-duration_selector = WebDriverWait(driver, 10).until(
-    EC.element_to_be_clickable(
-        (By.CSS_SELECTOR, "input[aria-label='Select duration']")
+    select_duration = WebDriverWait(driver, 10).until(
+        EC.element_to_be_clickable(
+            (By.XPATH, f"//label[normalize-space()='{duration}']")
+        )
     )
-)
-duration_selector.click()
-
-duration = WebDriverWait(driver, 10).until(
-    EC.element_to_be_clickable(
-        (By.XPATH, "//label[normalize-space()='1:00']")
-    )
-)
-driver.execute_script("arguments[0].click();", duration)
+    driver.execute_script("arguments[0].click();", select_duration)
 
 # Check available slots
-check_slots = WebDriverWait(driver, 10).until(
-    EC.element_to_be_clickable(
-        (By.XPATH, "//button[normalize-space()='Check available slots']")
+def click_check_available_slots():
+    check_available_slots = WebDriverWait(driver, 10).until(
+        EC.element_to_be_clickable(
+            (By.XPATH, "//button[normalize-space()='Check available slots']")
+        )
     )
-)
-check_slots.click()
+    check_available_slots.click()
 
 # Book the slot
-book_slot = WebDriverWait(driver, 10).until(
-    EC.element_to_be_clickable(
-        (By.XPATH, "//button[normalize-space()='Book']")
+def click_book_button():
+    book_button = WebDriverWait(driver, 10).until(
+        EC.element_to_be_clickable(
+            (By.XPATH, "//button[normalize-space()='Book']")
+        )
     )
-)
-book_slot.click()
+    book_button.click()
+
+# Choose preferred seat
+def select_seat(seat):
+    seat_selector = WebDriverWait(driver, 10).until(
+        EC.element_to_be_clickable(
+            (By.XPATH, "//div[contains(., 'Preferred Seat')]//input[@readonly]")
+        )
+    )
+    driver.execute_script("arguments[0].click();", seat_selector)
+
+
+    select_seat = WebDriverWait(driver, 10).until(
+        EC.element_to_be_clickable(
+            (By.XPATH, f"//label[normalize-space()='{seat}']")
+        )
+    )
+    driver.execute_script("arguments[0].click();", select_seat)
 
 # Confirm booking
-confirm = WebDriverWait(driver, 10).until(
-    EC.element_to_be_clickable(
-        (By.XPATH, "//button[normalize-space()='Confirm']")
+def confirm_booking():
+    confirm = WebDriverWait(driver, 10).until(
+        EC.element_to_be_clickable(
+            (By.XPATH, "//button[normalize-space()='Confirm']")
+        )
     )
-)
-driver.execute_script("arguments[0].click();", confirm)
+    driver.execute_script("arguments[0].click();", confirm)
+
+main()
 
 # TODO:
-# Work on preferred seating and confirm click button. If preferred seating is unavailable, keep going down until it is. Go down from 1 to the end
+# Work on preferred seating and confirm click button. ✅
+# Refactor the code and put them into functions (lots of repetitiveness) ✅
+# If preferred seating is unavailable, keep going down until it is. Go down from 1 to the end
 # Sometimes will auto log out, can I set it so that it is able to auto log in for me?
-# Refactor the code and put them into functions (lots of repetitiveness)
-# Send back a message that the booking was successful (though might not need it, sends an email after all)
-# Make it so that if I were to tell AI what I want, it would dynamically adjust the values (Harder but I think it's possible)
 # Add buffer time to the program so that slower devices like the pi would be able to book exactly on the dot
+# Make it so that if I were to tell AI what I want, it would dynamically adjust the values (Optional)
+# Rebuilt this code in Playwright (the more modern version of selenium)
