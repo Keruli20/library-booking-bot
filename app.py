@@ -5,15 +5,19 @@ from selenium.webdriver.firefox.service import Service
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
+from selenium.common.exceptions import TimeoutException
 from datetime import date, timedelta
 
 options = webdriver.FirefoxOptions()
 
+# URL for NLB seat booking website
+URL = "https://www.nlb.gov.sg/seatbooking/"
+
 # True if using Windows, False if using Mac
-use_windows = True
+USE_WINDOWS = True
 
 # Windows
-if use_windows:
+if USE_WINDOWS:
     options.binary_location = r"C:\Program Files\Mozilla Firefox\firefox.exe"
     # Use a seperate profile for faster loading times
     options.profile = r"C:\Users\likeru\AppData\Roaming\Mozilla\Firefox\Profiles\0c0B3rqx.Profile 2"
@@ -27,23 +31,21 @@ else:
 
 driver = webdriver.Firefox(service=service, options=options)
 
-# Loads NLB seat booking website
-driver.get("https://www.nlb.gov.sg/seatbooking/")
-
-
 def main():
+    driver.get(URL)
+
     select_library("Choa Chu Kang Library")
     select_area("Adult Zone, Level 4")
     # NOTE: "today" or "tomorrow"
     select_date("tomorrow")
     # NOTE: "10:00 am" to "8:00 pm", 15 minute increments
-    select_time("1:30 pm")
+    select_time("1:00 pm")
     # NOTE: "0:30" to "4:00", 15 minute increments
-    select_duration("4:00")
+    select_duration("1:00")
     click_check_available_slots()
     click_book_button()
-    select_seat("S1")
-    confirm_booking()
+    select_seat()
+    # confirm_booking()
 
 
 # Selects the library to visit
@@ -104,12 +106,12 @@ def select_date(today_or_tomorrow):
         tomorrow = date.today() + timedelta(days=1)
         day_tomorrow = str(tomorrow.day)
 
-        date = WebDriverWait(driver, 10).until(
+        select_date = WebDriverWait(driver, 10).until(
             EC.element_to_be_clickable(
                 (By.XPATH, f"//button[.//div[text()='{day_tomorrow}']]")
             )
         )
-        driver.execute_script("arguments[0].click();", date)
+        driver.execute_script("arguments[0].click();", select_date)
 
 # Selects the time of visit
 def select_time(time):
@@ -163,7 +165,7 @@ def click_book_button():
     book_button.click()
 
 # Choose preferred seat
-def select_seat(seat):
+def select_seat():
     seat_selector = WebDriverWait(driver, 10).until(
         EC.element_to_be_clickable(
             (By.XPATH, "//div[contains(., 'Preferred Seat')]//input[@readonly]")
@@ -171,13 +173,21 @@ def select_seat(seat):
     )
     driver.execute_script("arguments[0].click();", seat_selector)
 
+    seats = [f"S{i}" for i in range(1, 11)]
 
-    select_seat = WebDriverWait(driver, 10).until(
-        EC.element_to_be_clickable(
-            (By.XPATH, f"//label[normalize-space()='{seat}']")
-        )
-    )
-    driver.execute_script("arguments[0].click();", select_seat)
+    for seat in seats:
+        try:
+            select_seat = WebDriverWait(driver, 1).until(
+                EC.element_to_be_clickable(
+                    (By.XPATH, f"//label[normalize-space()='{seat}']")
+                )
+            )
+            driver.execute_script("arguments[0].click();", select_seat)
+            print(f"Selected {seat}")
+            break
+
+        except TimeoutException:
+            print(f"{seat} not available")
 
 # Confirm booking
 def confirm_booking():
@@ -193,7 +203,7 @@ main()
 # TODO:
 # Work on preferred seating and confirm click button. ✅
 # Refactor the code and put them into functions (lots of repetitiveness) ✅
-# If preferred seating is unavailable, keep going down until it is. Go down from 1 to the end
+# If preferred seating is unavailable, keep going down until it is. Go down from 1 to the end ✅
 # Sometimes will auto log out, can I set it so that it is able to auto log in for me?
 # Add buffer time to the program so that slower devices like the pi would be able to book exactly on the dot
 # Make it so that if I were to tell AI what I want, it would dynamically adjust the values (Optional)
