@@ -7,7 +7,7 @@ from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.common.exceptions import TimeoutException
 from selenium.webdriver.common.keys import Keys
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 import time
 from dotenv import load_dotenv
 import os
@@ -43,7 +43,10 @@ driver = webdriver.Firefox(service=service, options=options)
 def main():
     
     driver.get(URL)
-    time.sleep(5)
+    # NOTE: 24 hour time format
+    # wait_until(15, 37, 0)
+    start_time = time.time()
+    driver.refresh()
     select_library("Choa Chu Kang Library")
     select_area("Adult Zone, Level 4")
     # NOTE: "today" or "tomorrow"
@@ -56,6 +59,8 @@ def main():
     click_book_button()
     select_seat()
     # confirm_booking()
+    end_time = time.time()
+    print(f"Finished in {end_time - start_time:.2f} seconds")
 
 
 # Selects the library to visit
@@ -231,8 +236,19 @@ def auto_login():
         )
     )
     password.send_keys(PASSWORD)
-    
+
     password.send_keys(Keys.ENTER)
+
+def wait_until(hour, minute, second=0):
+    target_time = datetime.now().replace(
+    hour=hour,
+    minute=minute,
+    second=second,
+    microsecond=0
+    )
+
+    while datetime.now() < target_time:
+        time.sleep(0.1)
 
 main()
 
@@ -241,7 +257,6 @@ main()
 # Refactor the code and put them into functions (lots of repetitiveness) ✅
 # If preferred seating is unavailable, keep going down until it is. Go down from 1 to the end ✅
 # Sometimes will auto log out, can I set it so that it is able to auto log in for me? ✅
-# Instead of using 5 second buffer, manually close the session logout
-# Add buffer time to the program so that slower devices like the pi would be able to book exactly on the dot
+# Add buffer time to the program so that slower devices like the pi would be able to book exactly on the dot ✅
 # Make it so that if I were to tell AI what I want, it would dynamically adjust the values (Optional)
 # Rebuilt this code in Playwright (the more modern version of selenium)
