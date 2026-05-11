@@ -15,13 +15,16 @@ import os
 load_dotenv()
 
 # Gets the username and passport from the .env file for auto login
-USERNAME = os.getenv("username")
-PASSWORD = os.getenv("password")
+USERNAME = os.getenv("library_username")
+PASSWORD = os.getenv("library_password")
 
 options = webdriver.FirefoxOptions()
 
 # URL for the seat booking website
 URL = "https://www.nlb.gov.sg/seatbooking/"
+
+# Headless mode
+options.add_argument("--headless")
 
 # Windows Only
 options.binary_location = r"C:\Program Files\Mozilla Firefox\firefox.exe"
@@ -48,7 +51,7 @@ def main():
     # NOTE: "today" or "tomorrow"
     select_date("tomorrow")
     # NOTE: "10:00 am" to "8:00 pm", 15 minute increments
-    select_time("1:00 pm")
+    select_time("1:30 pm")
     # NOTE: "0:30" to "4:00", 15 minute increments
     select_duration("4:00")
     click_check_available_slots()
@@ -236,8 +239,10 @@ def wait_until(hour, minute, second=0):
     while datetime.now() < target_time:
         time.sleep(0.1)
 
-
-main()
+try:
+    main()
+finally:
+    driver.quit()
 
 # TODO:
 # Work on preferred seating and confirm click button. ✅
