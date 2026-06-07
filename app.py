@@ -50,9 +50,9 @@ def main():
     select_area("Adult Zone, Level 4")
     # NOTE: "today" or "tomorrow"
     select_date("tomorrow")
-    # NOTE: "10:00 am" to "8:00 pm", 15 minute increments
-    select_time("1:30 pm")
-    # NOTE: "0:30" to "4:00", 15 minute increments
+    # NOTE: "10:00 am" to "8:00 pm", 1 hour increments
+    select_time("1:00 pm")
+    # NOTE: "1:00" to "4:00", 1 hour increments
     select_duration("4:00")
     click_check_available_slots()
     click_book_button()
@@ -187,7 +187,7 @@ def click_book_button():
 def select_seat():
     seat_selector = WebDriverWait(driver, 10).until(
         EC.element_to_be_clickable(
-            (By.XPATH, "//div[contains(., 'Preferred Seat')]//input[@readonly]")
+            (By.CLASS_NAME, "v-text-field__slot")
         )
     )
     driver.execute_script("arguments[0].click();", seat_selector)
@@ -250,5 +250,4 @@ finally:
 # If preferred seating is unavailable, keep going down until it is. Go down from 1 to the end ✅
 # Sometimes will auto log out, can I set it so that it is able to auto log in for me? ✅
 # Add buffer time to the program so that slower devices like the pi would be able to book exactly on the dot ✅
-# Make it so that if I were to tell AI what I want, it would dynamically adjust the values (Optional)
 # Rebuilt this code in Playwright (the more modern version of selenium)
