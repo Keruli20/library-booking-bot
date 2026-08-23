@@ -11,6 +11,7 @@ from datetime import date, datetime, timedelta
 from dotenv import load_dotenv
 import time
 import os
+import subprocess
 
 load_dotenv()
 
@@ -23,7 +24,7 @@ options = webdriver.FirefoxOptions()
 # URL for the seat booking website
 URL = "https://www.nlb.gov.sg/seatbooking/"
 
-# Headless mode
+# # Headless mode
 options.add_argument("--headless")
 
 # Windows Only
@@ -36,6 +37,11 @@ service = Service(
     executable_path=r"C:\Users\likeru\Desktop\library-booking-bot\geckodriver.exe"
 )
 
+# Pi Only
+# options.binary_location = r"/usr/bin/firefox"
+# options.profile = "/home/keruli/.config/mozilla/firefox/zY5YrPoa.Profile 1"
+# service = Service(executable_path="./geckodriver")
+
 driver = webdriver.Firefox(service=service, options=options)
 
 
@@ -44,7 +50,7 @@ def main():
     driver.get(URL)
     # NOTE: 24 hour time format
     wait_until(12, 0, 0)
-    start_time = time.time()
+    # start_time = time.time()
     driver.refresh()
     select_library("Choa Chu Kang Library")
     select_area("Adult Zone, Level 4")
@@ -58,8 +64,8 @@ def main():
     click_book_button()
     select_seat()
     confirm_booking()
-    end_time = time.time()
-    print(f"Finished in {end_time - start_time:.2f} seconds")
+    # end_time = time.time()
+    # print(f"Finished in {end_time - start_time:.2f} seconds")
 
 
 # Selects the library to visit
@@ -186,9 +192,7 @@ def click_book_button():
 # Selects a seat starting from S1 all the way down
 def select_seat():
     seat_selector = WebDriverWait(driver, 10).until(
-        EC.element_to_be_clickable(
-            (By.CLASS_NAME, "v-text-field__slot")
-        )
+        EC.element_to_be_clickable((By.CLASS_NAME, "v-text-field__slot"))
     )
     driver.execute_script("arguments[0].click();", seat_selector)
 
@@ -239,15 +243,10 @@ def wait_until(hour, minute, second=0):
     while datetime.now() < target_time:
         time.sleep(0.1)
 
+
 try:
     main()
 finally:
     driver.quit()
-
-# TODO:
-# Work on preferred seating and confirm click button. ✅
-# Refactor the code and put them into functions (lots of repetitiveness) ✅
-# If preferred seating is unavailable, keep going down until it is. Go down from 1 to the end ✅
-# Sometimes will auto log out, can I set it so that it is able to auto log in for me? ✅
-# Add buffer time to the program so that slower devices like the pi would be able to book exactly on the dot ✅
-# Rebuilt this code in Playwright (the more modern version of selenium)
+    # Put Windows to sleep when everything is finished
+    subprocess.run(["rundll32.exe", "powrprof.dll,SetSuspendState", "0,1,0"])
