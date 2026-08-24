@@ -20,7 +20,9 @@ The Library Booking Bot is an automated bot that can be used to book seats on th
 
 ## Usage
 
-NOTE: CURRENTLY ONLY WORKS ON WINDOWS
+***NOTE: Currently only works on Windows***
+
+After completing the setup, configure your preferred **library location, booking date, and booking time** in the code. Then, run the program and the bot will automatically log in and book the selected seat at the specified time.
 
 
 ## Getting Started
@@ -30,8 +32,8 @@ NOTE: CURRENTLY ONLY WORKS ON WINDOWS
 Clone the repository and navigate to the project folder:
 
 ```bash
-git clone <repository>
-cd <project>
+git clone https://github.com/Keruli20/Library-Booking-Bot.git
+cd Library-Booking-Bot
 ```
 
 Create a virtual environment:
@@ -46,11 +48,11 @@ python -m venv .venv
 .venv\Scripts\activate
 ```
 
-**macOS / Linux**
+<!-- **macOS / Linux**
 
 ```bash
 source .venv/bin/activate
-```
+``` -->
 
 Install the required dependencies:
 
