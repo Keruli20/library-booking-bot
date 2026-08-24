@@ -12,6 +12,7 @@ from dotenv import load_dotenv
 import time
 import os
 import subprocess
+from pathlib import Path
 
 load_dotenv()
 
@@ -25,7 +26,7 @@ options = webdriver.FirefoxOptions()
 URL = "https://www.nlb.gov.sg/seatbooking/"
 
 # # Headless mode
-options.add_argument("--headless")
+# options.add_argument("--headless")
 
 # Windows Only
 options.binary_location = r"C:\Program Files\Mozilla Firefox\firefox.exe"
@@ -33,14 +34,11 @@ options.binary_location = r"C:\Program Files\Mozilla Firefox\firefox.exe"
 options.profile = (
     r"C:\Users\likeru\AppData\Roaming\Mozilla\Firefox\Profiles\0c0B3rqx.Profile 2"
 )
-service = Service(
-    executable_path=r"C:\Users\likeru\Desktop\library-booking-bot\geckodriver.exe"
-)
 
-# Pi Only
-# options.binary_location = r"/usr/bin/firefox"
-# options.profile = "/home/keruli/.config/mozilla/firefox/zY5YrPoa.Profile 1"
-# service = Service(executable_path="./geckodriver")
+BASE_DIRECTORY = Path(__file__).resolve().parent
+service = Service(
+    executable_path=str(BASE_DIRECTORY/"geckodriver.exe")
+)
 
 driver = webdriver.Firefox(service=service, options=options)
 
@@ -50,7 +48,6 @@ def main():
     driver.get(URL)
     # NOTE: 24 hour time format
     wait_until(12, 0, 0)
-    # start_time = time.time()
     driver.refresh()
     select_library("Choa Chu Kang Library")
     select_area("Adult Zone, Level 4")
@@ -64,8 +61,6 @@ def main():
     click_book_button()
     select_seat()
     confirm_booking()
-    # end_time = time.time()
-    # print(f"Finished in {end_time - start_time:.2f} seconds")
 
 
 # Selects the library to visit
