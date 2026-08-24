@@ -125,6 +125,6 @@ python main.py
 
 ## Future Improvements
 
-* Improvement you'd like to make
-* Feature you'd like to add
+* Convert code from Selenium into PlayWright
+* Add MacOS / Linux compatibility
 
